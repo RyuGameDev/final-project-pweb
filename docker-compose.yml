@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    container_name: fppweb
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-18081}:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: db_peminjaman_barang
+      DB_USER: peminjaman_app
+      DB_PASS: peminjaman123
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.0
+    container_name: fppweb-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: db_peminjaman_barang
+      MYSQL_USER: peminjaman_app
+      MYSQL_PASSWORD: peminjaman123
+      MYSQL_ROOT_PASSWORD: root_fppweb_123
+    volumes:
+      - fppweb-db-data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
+
+volumes:
+  fppweb-db-data:
